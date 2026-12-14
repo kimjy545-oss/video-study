@@ -80,11 +80,16 @@ button[aria-pressed=true]:not(header button){color:white;background:var(--green)
 .video-choice{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;flex:0 0 auto!important;width:auto!important}
 .video-choice input{width:20px;height:20px;accent-color:var(--green)}
 #registerCategory{display:block;margin:6px 0 12px}
+.reportTable{width:100%;border-collapse:collapse;margin-top:16px;font-size:.9rem}
+.reportTable th,.reportTable td{text-align:right;padding:8px 5px;border-bottom:1px solid var(--line)}
+.reportTable th:first-child{text-align:left;overflow-wrap:anywhere}
+.graph button span:first-child,.graph .barRow span:first-child{overflow-wrap:anywhere;min-width:0}
+.graph button,.graph .barRow{grid-template-columns:minmax(45px,1fr) minmax(28px,2fr) auto}
 </style>
 </head>
 <body>
 <header><div class="bar"><span class="brand">영상 학습표</span><nav aria-label="메뉴">
-<button data-view="home" aria-pressed="true">홈</button><button data-view="today" aria-pressed="false">영상 도서관</button><button data-view="history" aria-pressed="false">인풋 리포트</button>
+<button data-view="home" aria-pressed="true">홈</button><button data-view="today" aria-pressed="false">영상 도서관</button><button data-view="history" aria-pressed="false">인풋 리포트</button><button data-view="admin" aria-pressed="false">관리</button>
 </nav></div></header>
 <main>
 <p id="warning" role="alert"></p><p id="notice" role="status"></p>
@@ -94,7 +99,7 @@ button[aria-pressed=true]:not(header button){color:white;background:var(--green)
 <div class="homeLinks"><button data-view="today">영상 도서관 <small>오늘 볼 영상 확인하기</small></button><button data-view="history">인풋 리포트 <small>시청 편수와 기록 시간 보기</small></button></div>
 </section>
 <section id="today" hidden>
-<h1>영상 도서관</h1><div class="actions"><button id="playlistTab" aria-pressed="true">오늘의 목록</button><button id="categoryTab" aria-pressed="false">카테고리</button><button data-view="settings">영상 관리</button><button data-view="appSettings">앱 설정</button></div>
+<h1>영상 도서관</h1><div class="actions"><button id="playlistTab" aria-pressed="true">오늘의 목록</button><button id="categoryTab" aria-pressed="false">카테고리</button></div>
 <div id="playerBox" class="panel" hidden><h2 id="playerTitle"></h2><div id="playerFrame"></div>
 <p class="muted">중간에 그만 볼 때는 화면에 표시된 재생 위치를 저장해 주세요.</p>
 <div class="actions"><button id="finishVideo" class="primary">다 봤어요 · 닫기</button><button id="pauseVideo">중단 저장</button><button id="closeVideo">그냥 닫기</button></div></div>
@@ -104,15 +109,24 @@ button[aria-pressed=true]:not(header button){color:white;background:var(--green)
 <section id="history" hidden><h1>인풋 리포트</h1>
 <div class="actions" id="periodModes"><button data-period="day">일별</button><button data-period="week">주별</button><button data-period="month">월별</button></div>
 <div class="panel actions"><button id="previousPeriod" aria-label="이전 기간">‹</button><label for="reportDate">기준 날짜</label><input id="reportDate" type="date"><button id="nextPeriod" aria-label="다음 기간">›</button></div>
+<div class="actions section"><label for="reportCategory">카테고리</label><select id="reportCategory"></select><button id="reportExport">CSV 내보내기</button></div>
+<p class="muted"><small>시청 편수는 앱에서 연 영상 기준입니다. 기록 시간은 완료·중단 저장 기준입니다.</small></p>
 <p class="muted" id="periodLabel"></p><div id="reportSummary" class="metrics report"></div><div id="days"></div>
 </section>
+<section id="admin" hidden>
+<h1>관리</h1>
+<div class="homeLinks">
+<button data-view="settings">영상 관리 <small>영상 등록과 카테고리 관리</small></button>
+<button data-view="appSettings">앱 설정 <small>하루 시청 한도, API 키, 백업</small></button>
+</div>
+</section>
 <section id="settings" hidden>
-<h1>영상 관리</h1><button data-view="today">도서관으로</button>
+<h1>영상 관리</h1><button data-view="admin">관리로 돌아가기</button>
 <div class="panel"><h2>카테고리 관리</h2><form class="actions" id="categoryForm"><input id="newCategory" aria-label="새 카테고리 이름" maxlength="30" required placeholder="예: 영어"><button>카테고리 추가</button></form><div id="categories"></div></div>
 <form class="panel" id="addForm"><label for="links">유튜브 링크 등록</label><small id="linkHelp">한 줄에 한 편씩 넣으면 제목과 길이를 조회합니다. 직접 입력할 때는 링크 뒤에 공백을 두고 8:24를 적으세요.</small><textarea id="links" aria-describedby="linkHelp" rows="4" maxlength="24000" required placeholder="https://youtu.be/… 8:24"></textarea><label for="registerCategory">등록할 카테고리</label><select id="registerCategory"></select><button class="primary">영상 추가</button></form>
 <div class="panel"><h2>등록한 영상</h2><small>등록한 영상의 제목·길이·카테고리를 수정할 수 있습니다.</small><div id="manage"></div></div>
 </section>
-<section id="appSettings" hidden><h1>앱 설정</h1><button data-view="today">도서관으로</button>
+<section id="appSettings" hidden><h1>앱 설정</h1><button data-view="admin">관리로 돌아가기</button>
 <form class="panel" id="goalForm"><label for="goal">하루 시청 한도</label><div class="actions"><input id="goal" type="number" min="1" max="100" required><button>한도 저장</button></div></form>
 <form class="panel" id="keyForm"><label for="apiKey">YouTube Data API 키</label>
 <small id="keyHelp">영상의 아동용 지정과 앱 내 재생 허용 여부를 확인합니다. 키는 백업에 포함되지 않습니다.</small>
@@ -182,6 +196,7 @@ function validExtras(data) {
     && Array.isArray(data.playlist) && new Set(data.playlist).size === data.playlist.length
     && data.playlist.every(id => data.videos.some(video => video.id === id))
     && data.videos.every(video => video.category == null || names.includes(video.category))
+    && Object.values(data.days).every(day => day.openedInfo === undefined || validList(day.openedInfo))
     && Object.values(data.days).every(day => day.partial === undefined ||
       (Array.isArray(day.partial) && validList(day.partial) && day.partial.every(item =>
         Number.isSafeInteger(item.recorded) && item.recorded >= 0 && item.recorded <= DAY / 1000 &&
@@ -384,7 +399,10 @@ async function openVideo(id) {
       session = {video:{...video},key,start};
       const opened = watched(data,key);
       opened.add(id);
-      bucket(data,key).opened = [...opened];
+      const day = bucket(data,key);
+      day.opened = [...opened];
+      day.openedInfo ??= [];
+      if (!day.openedInfo.some(item => item.id === id)) day.openedInfo.push({...video});
       return '다 본 뒤 완료를 누르거나 재생 위치를 저장해 주세요.';
     });
     if (!session || view !== 'today') return;
@@ -651,6 +669,8 @@ function renderToday() {
 let reportDate = today();
 let period = 'day';
 let chartMetric = 'seconds';
+let categoryMetric = 'seconds';
+let reportCategory = '';
 const utcKey = time => new Date(time).toISOString().slice(0,10);
 const displayTime = seconds => duration(Math.round(seconds) * 1000);
 function periodBounds(date, mode) {
@@ -671,10 +691,19 @@ function periodBounds(date, mode) {
 }
 function dayStats(key) {
   const day = state.days[key];
-  const records = dayRecords(day);
-  const viewed = new Set([...watched(state,key),...records.map(item => item.id)]);
-  return {key,viewed:viewed.size,completed:day?.done.length ?? 0,records,
-    seconds:records.reduce((sum,item) => sum + item.recorded,0) + Math.floor((day?.ms ?? 0) / 1000)};
+  const opened = new Map((day?.openedInfo ?? []).map(item => [item.id,item]));
+  const entries = new Map(dayRecords(day).map(item => {
+    const original = opened.get(item.id);
+    return [item.id,original ? {...item,category:original.category} : item];
+  }));
+  for (const id of watched(state,key)) {
+    if (entries.has(id)) continue;
+    const video = opened.get(id) ?? state.videos.find(item => item.id === id) ?? {id,title:'이전 영상 ' + id};
+    entries.set(id,{...video,recorded:0,openOnly:true});
+  }
+  const records = [...entries.values()];
+  const timer = Math.floor((day?.ms ?? 0) / 1000);
+  return {key,...summarize(records,timer),records,timer};
 }
 function metric(label,value) {
   const card = el('div','','panel');
@@ -691,75 +720,179 @@ function barRow(label,value,max,formatted,click) {
   row.append(el('span',label),track,el('strong',formatted));
   return row;
 }
-function renderHistory() {
+function reportRange() {
   const currentDate = today();
   if (reportDate > currentDate) reportDate = currentDate;
-  byId('reportDate').value = reportDate;
-  byId('reportDate').max = currentDate;
-  for (const tab of document.querySelectorAll('[data-period]')) tab.setAttribute('aria-pressed',tab.dataset.period === period);
   const [first,last] = periodBounds(reportDate,period);
   const end = Math.min(last,Date.parse(currentDate));
-  byId('nextPeriod').disabled = last >= Date.parse(currentDate);
-  byId('periodLabel').textContent = first === end ? utcKey(first) : utcKey(first) + ' ~ ' + utcKey(end);
   const stats = [];
   for (let date = first; date <= end; date += DAY) stats.push(dayStats(utcKey(date)));
+  return {first,last,end,stats};
+}
+function summarize(records,timer = 0) {
+  return {viewed:records.length,completed:records.filter(item => item.completed).length,
+    seconds:records.reduce((sum,item) => sum + item.recorded,0) + timer};
+}
+function scopedStats(stats) {
+  if (!reportCategory) return stats;
+  return stats.map(day => {
+    const records = day.records.filter(item => categoryName(item) === reportCategory);
+    return {...day,...summarize(records),records,timer:0};
+  });
+}
+const reportMetrics = [['seconds','기록 시간'],['viewed','시청 편수'],['completed','완료 편수']];
+function displayMetric(key,value) {
+  return key === 'seconds' ? displayTime(value) : value + '편';
+}
+function metricControls(active,onChange) {
+  const controls = el('div','','actions');
+  for (const [key,label] of reportMetrics) {
+    const toggle = button(label,() => onChange(key));
+    toggle.setAttribute('aria-pressed',active === key);
+    controls.append(toggle);
+  }
+  return controls;
+}
+function categoryTotals(stats) {
+  const categories = new Map();
+  for (const day of stats) for (const item of day.records) {
+    const category = categoryName(item);
+    if (!categories.has(category)) categories.set(category,[]);
+    categories.get(category).push(item);
+  }
+  return [...categories].map(([name,records]) => ({name,...summarize(records)}));
+}
+function trendChart(stats) {
+  const chart = el('div','','panel');
+  chart.append(el('h2','날짜별 시청 추이'),metricControls(chartMetric,key => { chartMetric = key; renderHistory(); }));
+  const graph = el('div','','graph section');
+  const max = Math.max(...stats.map(day => day[chartMetric]));
+  for (const day of stats) {
+    graph.append(barRow(day.key.slice(5).replace('-','/'),day[chartMetric],max,
+      displayMetric(chartMetric,day[chartMetric]),
+      () => { reportDate = day.key; period = 'day'; renderHistory(); }));
+  }
+  chart.append(graph);
+  return chart;
+}
+function renderCategoryReport(stats,categories) {
+  const card = el('div','','panel');
+  card.append(el('h2','카테고리별 시청'),
+    metricControls(categoryMetric,key => { categoryMetric = key; renderHistory(); }));
+  if (!categories.length) card.append(el('p','카테고리별 기록이 없습니다.','empty'));
+  else {
+    const graph = el('div','','graph section');
+    const ordered = [...categories].sort((a,b) => b[categoryMetric] - a[categoryMetric] || a.name.localeCompare(b.name,'ko'));
+    const max = ordered[0][categoryMetric];
+    for (const entry of ordered) {
+      const row = barRow(entry.name,entry[categoryMetric],max,displayMetric(categoryMetric,entry[categoryMetric]),() => {
+        reportCategory = reportCategory === entry.name ? '' : entry.name;
+        renderHistory();
+      });
+      row.setAttribute('aria-pressed',reportCategory === entry.name);
+      graph.append(row);
+    }
+    const table = el('table','','reportTable');
+    const head = el('thead');
+    const header = el('tr');
+    for (const name of ['카테고리','시청','완료','기록 시간']) header.append(el('th',name));
+    head.append(header);
+    const body = el('tbody');
+    for (const entry of ordered) {
+      const row = el('tr');
+      const label = el('th',entry.name);
+      label.scope = 'row';
+      row.append(label,el('td',entry.viewed + '편'),el('td',entry.completed + '편'),el('td',displayTime(entry.seconds)));
+      body.append(row);
+    }
+    table.append(head,body);
+    card.append(graph,table);
+  }
+  if (stats.some(day => day.timer)) card.append(el('p','카테고리가 없던 이전 타이머 기록은 전체 시간에만 포함됩니다.','muted'));
+  return card;
+}
+function recordStatus(item) {
+  if (item.completed) return '완료';
+  if (item.openOnly) return '열기만 기록';
+  return '중단';
+}
+function dailyDetails(day) {
+  const detail = el('div','','panel');
+  detail.append(el('h2','영상별 기록'));
+  if (!day.records.length) detail.append(el('p','선택한 날짜에 영상 기록이 없습니다.','empty'));
+  for (const item of day.records) {
+    const row = el('div','','row');
+    const title = el('div');
+    title.append(el('h3',item.title),el('small',categoryName(item) +
+      (item.openOnly ? '' : ' · ' + displayTime(item.recorded))));
+    const status = recordStatus(item) + (Number.isInteger(item.position) && !item.completed ? ' · ' + formatLength(item.position) : '');
+    row.append(title,el('span',status,'badge'));
+    detail.append(row);
+  }
+  if (day.timer) detail.append(el('p','이전 타이머 기록 ' + displayTime(day.timer),'muted'));
+  return detail;
+}
+function renderHistory() {
+  const {first,last,end,stats:allStats} = reportRange();
+  byId('reportDate').value = reportDate;
+  byId('reportDate').max = today();
+  for (const tab of document.querySelectorAll('[data-period]')) tab.setAttribute('aria-pressed',tab.dataset.period === period);
+  byId('nextPeriod').disabled = last >= Date.parse(today());
+  byId('periodLabel').textContent = first === end ? utcKey(first) : utcKey(first) + ' ~ ' + utcKey(end);
+  const categories = categoryTotals(allStats);
+  const choices = [...new Set([...state.categories,...categories.map(entry => entry.name),...(reportCategory ? [reportCategory] : [])])].sort((a,b)=>a.localeCompare(b,'ko'));
+  const filter = byId('reportCategory');
+  filter.replaceChildren();
+  for (const name of ['',...choices]) {
+    const option = el('option',name || '모든 카테고리');
+    option.value = name;
+    filter.append(option);
+  }
+  filter.value = reportCategory;
+  const stats = scopedStats(allStats);
   const seconds = stats.reduce((sum,day) => sum + day.seconds,0);
   const viewed = stats.reduce((sum,day) => sum + day.viewed,0);
   const completed = stats.reduce((sum,day) => sum + day.completed,0);
   const watchDays = stats.filter(day => day.viewed || day.seconds).length;
   const summary = byId('reportSummary');
-  summary.replaceChildren(metric('열어본 영상',viewed + '편'),metric('완료',completed + '편'),metric('기록 시간',displayTime(seconds)));
+  summary.replaceChildren(metric('시청 편수',viewed + '편'),metric('완료 편수',completed + '편'),metric('기록 시간',displayTime(seconds)));
   const content = byId('days');
   content.replaceChildren();
-  if (period === 'day') {
-    const day = stats[0];
-    const detail = el('div','','panel');
-    detail.append(el('h2','영상별 기록'));
-    if (!day.records.length) detail.append(el('p','저장한 완료·중단 기록이 없습니다.','empty'));
-    for (const item of day.records) {
-      const row = el('div','','row');
-      const title = el('div');
-      title.append(el('h3',item.title),el('small',categoryName(item) + ' · ' + displayTime(item.recorded)));
-      row.append(title,el('span',item.completed ? '완료' : '중단 · ' + formatLength(item.position),'badge'));
-      detail.append(row);
-    }
-    const legacy = state.days[day.key]?.ms;
-    if (legacy) detail.append(el('p','이전 타이머 기록 ' + duration(legacy),'muted'));
-    content.append(detail);
-    return;
+  if (period === 'day') content.append(dailyDetails(stats[0]));
+  else {
+    summary.append(metric('기록 있는 날',watchDays + '일'),metric('전체 하루 평균',displayTime(seconds / stats.length)),
+      metric('기록 있는 날 평균',displayTime(watchDays ? seconds / watchDays : 0)));
+    content.append(trendChart(stats));
   }
-  summary.append(metric('시청한 날',watchDays + '일'),metric('전체 하루 평균',displayTime(seconds / stats.length)),
-    metric('시청한 날 평균',displayTime(watchDays ? seconds / watchDays : 0)));
-  const chart = el('div','','panel');
-  chart.append(el('h2','날짜별 시청'));
-  const modes = el('div','','actions');
-  for (const [key,label] of [['seconds','기록 시간'],['viewed','열어본 편수']]) {
-    const toggle = button(label, () => { chartMetric = key; renderHistory(); });
-    toggle.setAttribute('aria-pressed',chartMetric === key);
-    modes.append(toggle);
-  }
-  const graph = el('div','','graph section');
-  const max = Math.max(...stats.map(day => day[chartMetric]));
-  for (const day of stats) {
-    graph.append(barRow(day.key.slice(5).replace('-','/'),day[chartMetric],max,
-      chartMetric === 'seconds' ? displayTime(day.seconds) : day.viewed + '편',
-      () => { reportDate = day.key; period = 'day'; renderHistory(); }));
-  }
-  chart.append(modes,graph);
-  const categories = new Map();
-  for (const day of stats) for (const item of day.records) {
-    const category = categoryName(item);
-    categories.set(category,(categories.get(category) ?? 0) + item.recorded);
-  }
-  const categoryChart = el('div','','panel');
-  categoryChart.append(el('h2','카테고리별 기록 시간'));
-  const categoryGraph = el('div','','graph section');
-  const ordered = [...categories].sort((a,b) => b[1] - a[1]);
-  for (const [name,value] of ordered) categoryGraph.append(barRow(name,value,ordered[0][1],displayTime(value)));
-  if (!ordered.length) categoryGraph.append(el('p','카테고리별 기록이 없습니다.','empty'));
-  categoryChart.append(categoryGraph);
-  content.append(chart,categoryChart);
+  content.append(renderCategoryReport(allStats,categories));
 }
+function csvField(value) {
+  let text = String(value);
+  if (typeof value === 'string' && /^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"','""') + '"';
+}
+function reportCsv(stats) {
+  const rows = [['날짜','카테고리','영상 제목','시청 편수','완료 편수','기록 시간(초)','상태']];
+  for (const day of stats) {
+    for (const item of day.records) {
+      rows.push([day.key,categoryName(item),item.title,1,item.completed ? 1 : 0,item.recorded,recordStatus(item)]);
+    }
+    if (day.timer) rows.push([day.key,'','이전 타이머 기록',0,0,day.timer,'이전 기록']);
+  }
+  return '\uFEFF' + rows.map(row => row.map(csvField).join(',')).join('\r\n');
+}
+byId('reportCategory').onchange = event => { reportCategory = event.target.value; renderHistory(); };
+byId('reportExport').onclick = () => {
+  const {first,end,stats} = reportRange();
+  const url = URL.createObjectURL(new Blob([reportCsv(scopedStats(stats))], {type:'text/csv;charset=utf-8'}));
+  const link = el('a');
+  link.href = url;
+  link.download = 'input-report-' + utcKey(first) + '_' + utcKey(end) + '.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+};
 for (const tab of document.querySelectorAll('[data-period]')) tab.onclick = () => { period = tab.dataset.period; renderHistory(); };
 byId('reportDate').onchange = event => {
   if (datePattern.test(event.target.value) && Number.isFinite(Date.parse(event.target.value))) {
@@ -907,8 +1040,9 @@ function switchView(next) {
   if (dialog.open) dialog.close();
   view = next;
   if (next === 'today') { libraryMode = 'playlist'; editQueue = false; }
-  for (const name of ['home','today','history','settings','appSettings']) byId(name).hidden = name !== next;
-  for (const tab of document.querySelectorAll('nav [data-view]')) tab.setAttribute('aria-pressed',tab.dataset.view === next);
+  for (const name of ['home','today','history','admin','settings','appSettings']) byId(name).hidden = name !== next;
+  const mainView = ['settings','appSettings'].includes(next) ? 'admin' : next;
+  for (const tab of document.querySelectorAll('nav [data-view]')) tab.setAttribute('aria-pressed',tab.dataset.view === mainView);
   notice('');
   render();
   window.scrollTo(0,0);
@@ -1025,7 +1159,7 @@ byId('file').onchange = async event => {
     data = migrate(data);
   } catch { notice('영상 학습표에서 내보낸 유효한 백업 파일을 선택해 주세요.'); return; }
   if (!confirm('현재 영상 목록과 기록을 이 백업으로 교체할까요?')) return;
-  edit(draft => { closePlayer(); selection.clear(); categoryFilter = null; Object.assign(draft, data); return '백업을 불러왔습니다.'; }, true);
+  edit(draft => { closePlayer(); selection.clear(); categoryFilter = null; reportCategory = ''; Object.assign(draft, data); return '백업을 불러왔습니다.'; }, true);
 };
 window.addEventListener('storage', event => {
   if (event.key !== KEY || unsaved) return;
