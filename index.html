@@ -74,6 +74,12 @@ dialog::backdrop{background:#102e24a8}
 dialog .actions{margin-top:13px}
 button[aria-pressed=true]:not(header button){color:white;background:var(--green)}
 #apiKey{max-width:100%}
+#listTools{padding-top:8px;justify-content:flex-end}
+#listTools .muted{margin-right:auto}
+#catalogTools{margin:10px 0}
+.video-choice{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;flex:0 0 auto!important;width:auto!important}
+.video-choice input{width:20px;height:20px;accent-color:var(--green)}
+#registerCategory{display:block;margin:6px 0 12px}
 </style>
 </head>
 <body>
@@ -88,12 +94,12 @@ button[aria-pressed=true]:not(header button){color:white;background:var(--green)
 <div class="homeLinks"><button data-view="today">영상 도서관 <small>오늘 볼 영상 확인하기</small></button><button data-view="history">인풋 리포트 <small>시청 편수와 기록 시간 보기</small></button></div>
 </section>
 <section id="today" hidden>
-<h1>영상 도서관</h1><div class="actions"><button id="playlistTab" aria-pressed="true">오늘의 목록</button><button id="categoryTab" aria-pressed="false">카테고리</button><button data-view="settings">영상 관리</button></div>
+<h1>영상 도서관</h1><div class="actions"><button id="playlistTab" aria-pressed="true">오늘의 목록</button><button id="categoryTab" aria-pressed="false">카테고리</button><button data-view="settings">영상 관리</button><button data-view="appSettings">앱 설정</button></div>
 <div id="playerBox" class="panel" hidden><h2 id="playerTitle"></h2><div id="playerFrame"></div>
 <p class="muted">중간에 그만 볼 때는 화면에 표시된 재생 위치를 저장해 주세요.</p>
 <div class="actions"><button id="finishVideo" class="primary">다 봤어요 · 닫기</button><button id="pauseVideo">중단 저장</button><button id="closeVideo">그냥 닫기</button></div></div>
 <dialog id="playerDialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="dialogContent"></div></dialog>
-<div class="section"><h2 id="listTitle">오늘의 플레이리스트</h2><p id="quota" class="muted"></p><div id="filters" class="actions"></div><div class="panel" id="queue"></div></div>
+<div class="section"><h2 id="listTitle">오늘의 플레이리스트</h2><p id="quota" class="muted"></p><div id="filters" class="actions"></div><div id="catalogTools" hidden><input id="videoSearch" type="search" aria-label="영상 제목 검색" placeholder="영상 제목 검색"></div><div id="listTools" class="actions"></div><div class="panel" id="queue"></div></div>
 </section>
 <section id="history" hidden><h1>인풋 리포트</h1>
 <div class="actions" id="periodModes"><button data-period="day">일별</button><button data-period="week">주별</button><button data-period="month">월별</button></div>
@@ -103,13 +109,14 @@ button[aria-pressed=true]:not(header button){color:white;background:var(--green)
 <section id="settings" hidden>
 <h1>영상 관리</h1><button data-view="today">도서관으로</button>
 <div class="panel"><h2>카테고리 관리</h2><form class="actions" id="categoryForm"><input id="newCategory" aria-label="새 카테고리 이름" maxlength="30" required placeholder="예: 영어"><button>카테고리 추가</button></form><div id="categories"></div></div>
-<div class="panel"><h2>플레이리스트 순서</h2><div id="playlistOrder"></div></div>
+<form class="panel" id="addForm"><label for="links">유튜브 링크 등록</label><small id="linkHelp">한 줄에 한 편씩 넣으면 제목과 길이를 조회합니다. 직접 입력할 때는 링크 뒤에 공백을 두고 8:24를 적으세요.</small><textarea id="links" aria-describedby="linkHelp" rows="4" maxlength="24000" required placeholder="https://youtu.be/… 8:24"></textarea><label for="registerCategory">등록할 카테고리</label><select id="registerCategory"></select><button class="primary">영상 추가</button></form>
+<div class="panel"><h2>등록한 영상</h2><small>등록한 영상의 제목·길이·카테고리를 수정할 수 있습니다.</small><div id="manage"></div></div>
+</section>
+<section id="appSettings" hidden><h1>앱 설정</h1><button data-view="today">도서관으로</button>
 <form class="panel" id="goalForm"><label for="goal">하루 시청 한도</label><div class="actions"><input id="goal" type="number" min="1" max="100" required><button>한도 저장</button></div></form>
 <form class="panel" id="keyForm"><label for="apiKey">YouTube Data API 키</label>
 <small id="keyHelp">영상의 아동용 지정과 앱 내 재생 허용 여부를 확인합니다. 키는 백업에 포함되지 않습니다.</small>
 <div class="actions"><input id="apiKey" type="password" autocomplete="off" aria-describedby="keyHelp" required><button>키 적용</button><button type="button" id="clearKey">키 지우기</button></div><label><input type="checkbox" id="rememberKey"> 이 브라우저에 API 키 기억하기</label></form>
-<form class="panel" id="addForm"><label for="links">유튜브 링크 등록</label><small id="linkHelp">한 줄에 한 편씩 넣으면 제목과 길이를 조회합니다. 직접 입력할 때는 링크 뒤에 공백을 두고 8:24를 적으세요.</small><textarea id="links" aria-describedby="linkHelp" rows="4" maxlength="24000" required placeholder="https://youtu.be/… 8:24"></textarea><button class="primary">영상 추가</button></form>
-<div class="panel"><h2>등록한 영상</h2><small>플레이리스트에 담은 영상만 학습앱의 재생 목록에 표시됩니다.</small><div id="manage"></div></div>
 <div class="panel"><h2>기록 백업</h2><p class="muted">이 브라우저에 저장된 영상과 기록을 파일로 옮길 수 있습니다.</p><div class="actions section"><button id="export">백업 내보내기</button><button id="import">백업 불러오기</button><input id="file" type="file" accept=".json,application/json" hidden></div></div>
 </section>
 </main>
@@ -344,7 +351,7 @@ async function openVideo(id) {
   if (opening || view !== 'today') return;
   if (activeVideo) { notice('재생 중인 영상부터 완료하거나 중단 저장해 주세요.'); return; }
   if (!apiKey) {
-    switchView('settings');
+    switchView('appSettings');
     notice('앱에서 재생하려면 YouTube Data API 키를 먼저 적용해 주세요.');
     return;
   }
@@ -425,8 +432,7 @@ function nextDialog(id) {
   if (next) actions.append(button('다음 영상', () => { dialog.close(); openVideo(next); }, 'primary'));
   actions.append(button('목록에서 선택', () => {
     dialog.close();
-    libraryMode = 'playlist';
-    renderToday();
+    showLibrary('playlist');
     byId('listTitle').scrollIntoView({block:'start'});
   }), button('오늘은 그만', () => { dialog.close(); switchView('home'); }));
   showDialog('시청 기록을 저장했어요', actions);
@@ -487,8 +493,17 @@ byId('pauseVideo').onclick = () => {
 byId('closeVideo').onclick = closePlayer;
 let libraryMode = 'playlist';
 let categoryFilter = null;
-byId('playlistTab').onclick = () => { libraryMode = 'playlist'; renderToday(); };
-byId('categoryTab').onclick = () => { libraryMode = 'categories'; renderToday(); };
+let editQueue = false;
+const selection = new Set();
+function showLibrary(mode) {
+  libraryMode = mode;
+  editQueue = false;
+  notice('');
+  renderToday();
+}
+byId('playlistTab').onclick = () => showLibrary('playlist');
+byId('categoryTab').onclick = () => showLibrary('categories');
+byId('videoSearch').oninput = () => renderToday();
 function renderHome() {
   const key = today();
   renderedDay = key;
@@ -496,47 +511,142 @@ function renderHome() {
   byId('count').textContent = watched(state,key).size + ' / ' + state.goal + '편';
   byId('elapsed').textContent = duration(dayStats(key).seconds * 1000);
 }
+function addSelection() {
+  const ids = [...selection];
+  return edit(data => {
+    const existing = new Set(data.playlist);
+    const valid = new Set(data.videos.map(video => video.id));
+    const additions = ids.filter(id => valid.has(id) && !existing.has(id));
+    data.playlist.push(...additions);
+    for (const id of ids) selection.delete(id);
+    libraryMode = 'playlist';
+    editQueue = false;
+    return additions.length ? additions.length + '편을 오늘의 목록에 담았습니다.' : '선택한 영상은 이미 담겨 있거나 삭제되었습니다.';
+  });
+}
+function queueActions(video,index) {
+  const actions = el('div','','actions');
+  const move = offset => edit(data => {
+    const from = data.playlist.indexOf(video.id);
+    const to = from + offset;
+    if (from < 0 || to < 0 || to >= data.playlist.length) return false;
+    [data.playlist[from],data.playlist[to]] = [data.playlist[to],data.playlist[from]];
+  });
+  const up = button('위',() => move(-1));
+  const down = button('아래',() => move(1));
+  up.disabled = index === 0;
+  down.disabled = index === state.playlist.length - 1;
+  up.setAttribute('aria-label',video.title + ' 위로');
+  down.setAttribute('aria-label',video.title + ' 아래로');
+  const remove = button('빼기',() => edit(data => {
+    data.playlist = data.playlist.filter(id => id !== video.id);
+    return '오늘의 목록에서 뺐습니다.';
+  }));
+  remove.setAttribute('aria-label',video.title + ' 오늘의 목록에서 빼기');
+  actions.append(up,down,remove);
+  return actions;
+}
 function renderToday() {
   const key = today();
   renderedDay = key;
   const opened = watched(state,key);
-  byId('quota').textContent = '오늘 연 영상 ' + opened.size + ' / ' + state.goal + '편' +
-    (opened.size >= state.goal ? ' · 오늘 새 영상 한도에 도달했어요.' : '');
   const playlist = libraryMode === 'playlist';
+  const queued = new Set(state.playlist);
+  const catalog = new Map(state.videos.map(video => [video.id,video]));
+  const savedToday = state.days[key];
+  const completed = new Set((savedToday?.done ?? []).map(video => video.id));
+  for (const id of selection) if (!catalog.has(id) || queued.has(id)) selection.delete(id);
   byId('playlistTab').setAttribute('aria-pressed',playlist);
   byId('categoryTab').setAttribute('aria-pressed',!playlist);
   byId('listTitle').textContent = playlist ? '오늘의 플레이리스트' : '카테고리별 영상';
+  byId('catalogTools').hidden = playlist;
+  byId('quota').textContent = playlist
+    ? '오늘 연 영상 ' + opened.size + ' / ' + state.goal + '편' +
+      (opened.size >= state.goal ? ' · 오늘 새 영상 한도에 도달했어요.' : '')
+    : '볼 영상을 선택해 오늘의 목록에 담으세요.';
   const filters = byId('filters');
   filters.replaceChildren();
+  const tools = byId('listTools');
+  tools.replaceChildren();
+  const search = byId('videoSearch').value.trim().toLocaleLowerCase('ko');
+  const videos = playlist ? state.playlist.map(id => catalog.get(id)).filter(Boolean)
+    : state.videos.filter(video => (!categoryFilter || categoryName(video) === categoryFilter)
+      && (!search || video.title.toLocaleLowerCase('ko').includes(search)));
+  if (playlist && videos.length) {
+    const known = videos.filter(video => video.seconds).length;
+    const length = videos.reduce((sum,video) => sum + (video.seconds ?? 0),0);
+    tools.append(el('span',videos.length + '편 · ' + duration(length * 1000) +
+      (known === videos.length ? '' : ' · 길이 미입력 ' + (videos.length - known) + '편'),'muted'));
+    const editButton = button(editQueue ? '편집 완료' : '목록 편집', () => { editQueue = !editQueue; renderToday(); });
+    editButton.setAttribute('aria-pressed',editQueue);
+    tools.append(editButton);
+  }
   if (!playlist) {
     for (const name of [null,'미분류',...state.categories]) {
       const chip = button(name ?? '전체', () => { categoryFilter = name; renderToday(); });
       chip.setAttribute('aria-pressed',categoryFilter === name);
       filters.append(chip);
     }
+    const selectable = videos.filter(video => !queued.has(video.id));
+    const chooseAll = button('검색 결과 모두 선택', () => {
+      for (const video of selectable) selection.add(video.id);
+      renderToday();
+    });
+    chooseAll.disabled = !selectable.some(video => !selection.has(video.id));
+    const clear = button('선택 해제',() => { selection.clear(); renderToday(); });
+    clear.disabled = !selection.size;
+    const add = button(selection.size + '편 담기',addSelection,'primary');
+    add.disabled = !selection.size;
+    tools.append(chooseAll,clear,add);
   }
-  const videos = playlist ? state.playlist.map(id => state.videos.find(video => video.id === id)).filter(Boolean)
-    : state.videos.filter(video => !categoryFilter || categoryName(video) === categoryFilter);
   const queue = byId('queue');
   queue.replaceChildren();
-  if (!videos.length) queue.append(el('p',playlist ? '영상 관리에서 오늘 볼 영상을 플레이리스트에 담아 주세요.' : '이 카테고리에 등록된 영상이 없습니다.','empty'));
-  for (const video of videos) {
+  if (!videos.length) {
+    queue.append(el('p',playlist ? '아직 담은 영상이 없어요.' : '조건에 맞는 영상이 없습니다.','empty'));
+    if (playlist) queue.append(button('카테고리에서 영상 담기',() => showLibrary('categories'),'primary'));
+  }
+  videos.forEach((video,index) => {
     const row = el('div','','row');
     const media = el('div','','media');
     const title = el('div');
-    title.append(el('h3',video.title),el('small',categoryName(video)));
+    title.append(el('h3',(playlist ? (index + 1) + '. ' : '') + video.title),el('small',categoryName(video)));
     media.append(thumbnail(video),title);
     row.append(media);
-    if (state.playlist.includes(video.id)) {
+    if (!playlist) {
+      if (queued.has(video.id)) row.append(el('span','담긴 영상','badge'));
+      else {
+        const label = el('label','','video-choice');
+        const checkbox = el('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = selection.has(video.id);
+        checkbox.setAttribute('aria-label',video.title + ' 선택');
+        checkbox.onchange = () => {
+          if (checkbox.checked) selection.add(video.id);
+          else selection.delete(video.id);
+          const add = tools.lastElementChild;
+          add.disabled = !selection.size;
+          add.textContent = selection.size + '편 담기';
+          tools.children[1].disabled = !selection.size;
+          tools.children[0].disabled = !videos.some(item => !queued.has(item.id) && !selection.has(item.id));
+        };
+        label.append(checkbox,el('span','선택'));
+        row.append(label);
+      }
+    } else if (editQueue) row.append(queueActions(video,index));
+    else {
       const resume = resumePosition(state,video.id,key);
       const locked = !playable(state,key,video.id);
+      const actions = el('div','','actions');
+      if (completed.has(video.id)) actions.append(el('span','오늘 완료','badge'));
       const play = button(locked ? '시청 한도 도달' : (resume ? formatLength(resume) + '부터 이어보기' : '재생'),
         () => openVideo(video.id),'primary');
       play.disabled = locked;
-      row.append(play);
-    } else row.append(el('small','플레이리스트에 없는 영상'));
+      play.setAttribute('aria-label',video.title + ' ' + play.textContent);
+      actions.append(play);
+      row.append(actions);
+    }
     queue.append(row);
-  }
+  });
 }
 let reportDate = today();
 let period = 'day';
@@ -713,33 +823,17 @@ function renderCategories() {
     container.append(row);
   }
 }
-function renderPlaylistOrder() {
-  const order = byId('playlistOrder');
-  order.replaceChildren();
-  if (!state.playlist.length) order.append(el('p','담긴 영상이 없습니다.','empty'));
-  state.playlist.forEach((id,index) => {
-    const video = state.videos.find(video => video.id === id);
-    const row = el('div','','row');
-    const actions = el('div','','actions');
-    const move = offset => edit(data => {
-      const from = data.playlist.indexOf(id);
-      const to = from + offset;
-      if (from < 0 || to < 0 || to >= data.playlist.length) return false;
-      [data.playlist[from],data.playlist[to]] = [data.playlist[to],data.playlist[from]];
-    });
-    const up = button('위',() => move(-1));
-    const down = button('아래',() => move(1));
-    up.disabled = index === 0;
-    down.disabled = index === state.playlist.length - 1;
-    actions.append(up,down,button('빼기',() => edit(data => { data.playlist = data.playlist.filter(item => item !== id); })));
-    row.append(el('h3',(index+1) + '. ' + video.title),actions);
-    order.append(row);
-  });
-}
 function renderSettings() {
-  byId('goal').value = state.goal;
   renderCategories();
-  renderPlaylistOrder();
+  const registration = byId('registerCategory');
+  const previous = registration.value;
+  registration.replaceChildren();
+  for (const name of ['',...state.categories]) {
+    const option = el('option',name || '미분류');
+    option.value = name;
+    registration.append(option);
+  }
+  registration.value = state.categories.includes(previous) ? previous : '';
   const manage = byId('manage');
   manage.replaceChildren();
   if (!state.videos.length) manage.append(el('p','등록한 영상이 없습니다.','empty'));
@@ -772,11 +866,7 @@ function renderSettings() {
     category.value = video.category ?? '';
     categoryLabel.append(category);
     const actions = el('div','','actions');
-    const included = state.playlist.includes(video.id);
-    actions.append(el('button','정보 저장'),button(included ? '플레이리스트에서 빼기' : '플레이리스트에 담기', () => edit(data => {
-      if (!data.videos.some(item => item.id === video.id)) return false;
-      data.playlist = included ? data.playlist.filter(id => id !== video.id) : [...new Set([...data.playlist,video.id])];
-    })), button('영상 삭제', () => {
+    actions.append(el('button','정보 저장'), button('영상 삭제', () => {
       if (!confirm('도서관에서 이 영상을 삭제할까요? 기존 시청 기록은 남습니다.')) return;
       edit(data => {
         data.videos = data.videos.filter(item => item.id !== video.id);
@@ -807,6 +897,7 @@ function render() {
   if (view === 'today') renderToday();
   if (view === 'history') renderHistory();
   if (view === 'settings') renderSettings();
+  if (view === 'appSettings') byId('goal').value = state.goal;
 }
 function switchView(next) {
   if (next !== 'today' && activeVideo) {
@@ -815,7 +906,8 @@ function switchView(next) {
   }
   if (dialog.open) dialog.close();
   view = next;
-  for (const name of ['home','today','history','settings']) byId(name).hidden = name !== next;
+  if (next === 'today') { libraryMode = 'playlist'; editQueue = false; }
+  for (const name of ['home','today','history','settings','appSettings']) byId(name).hidden = name !== next;
   for (const tab of document.querySelectorAll('nav [data-view]')) tab.setAttribute('aria-pressed',tab.dataset.view === next);
   notice('');
   render();
@@ -860,6 +952,7 @@ byId('addForm').onsubmit = async event => {
   event.preventDefault();
   const input = byId('links');
   const original = input.value;
+  const category = byId('registerCategory').value;
   const lines = original.split(/\r?\n/);
   const invalid = [];
   const entries = [];
@@ -892,13 +985,13 @@ byId('addForm').onsubmit = async event => {
         const item = metadata.get(entry.id);
         const title = item?.snippet?.title?.trim().slice(0,100) || '영상 ' + entry.id;
         const seconds = entry.seconds ?? isoLength(item?.contentDetails?.duration);
-        data.videos.push({id:entry.id,title,seconds});
+        data.videos.push({id:entry.id,title,seconds,category:data.categories.includes(category) ? category : null});
         known.add(entry.id);
         added++;
         if (!seconds) missingLength++;
       }
       if (input.value === original) input.value = invalid.map(index => lines[index]).join('\n');
-      return [added + '편 등록. 아래에서 플레이리스트에 담아 주세요.',
+      return [added + '편 등록. 영상 도서관 → 카테고리에서 오늘의 목록에 담을 수 있습니다.',
         duplicates ? '중복 ' + duplicates + '편 제외.' : '',
         invalid.length ? '링크를 확인할 줄 ' + invalid.map(index => index + 1).join(', ') + '.' : '',
         missingLength ? '길이 미입력 ' + missingLength + '편. 영상 관리에서 수정할 수 있습니다.' : '',
@@ -932,7 +1025,7 @@ byId('file').onchange = async event => {
     data = migrate(data);
   } catch { notice('영상 학습표에서 내보낸 유효한 백업 파일을 선택해 주세요.'); return; }
   if (!confirm('현재 영상 목록과 기록을 이 백업으로 교체할까요?')) return;
-  edit(draft => { closePlayer(); Object.assign(draft, data); return '백업을 불러왔습니다.'; }, true);
+  edit(draft => { closePlayer(); selection.clear(); categoryFilter = null; Object.assign(draft, data); return '백업을 불러왔습니다.'; }, true);
 };
 window.addEventListener('storage', event => {
   if (event.key !== KEY || unsaved) return;
