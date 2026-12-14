@@ -52,38 +52,64 @@ input[type=number]{width:90px}
 #playerBox{scroll-margin-top:110px}
 .history ol{margin-bottom:0;overflow-wrap:anywhere}
 @media(max-width:570px){.bar,main{padding-left:14px;padding-right:14px}.bar{flex-wrap:wrap;padding-top:8px;padding-bottom:8px}main{padding-top:20px}.panel{padding:14px}.row{align-items:flex-start;flex-direction:column}.row label{width:100%}}
+body{font-family:Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:#f5f8f6}
+header{background:#104d3b;color:white}
+header button{background:transparent;color:white;border-color:#ffffff55}
+header [aria-pressed=true]{background:#fff;color:#104d3b}
+h1,h2,h3{letter-spacing:-.045em}
+button{min-height:46px}
+.homeLinks{display:grid;gap:12px;margin-top:24px}
+.homeLinks button{text-align:left;padding:17px 20px;font-size:1.28rem}
+.homeLinks small{display:block;font-size:.88rem;font-weight:500}
+select{font:inherit;border:1px solid #a8bdb2;border-radius:9px;padding:9px;background:white;max-width:100%}
+.metrics.report{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.report .number{font-size:1.2rem}
+.graph{display:grid;gap:6px}
+.graph button,.graph .barRow{display:grid;grid-template-columns:minmax(50px,auto) 1fr auto;gap:8px;align-items:center;text-align:left;padding:6px 9px}
+.track{display:block;height:11px;background:#e8f1eb;border-radius:8px;overflow:hidden}
+.track span{display:block;height:100%;background:#238064}
+.badge{display:inline-block;border-radius:20px;padding:4px 10px;background:var(--soft);color:var(--green);white-space:nowrap}
+dialog{border:1px solid var(--line);border-radius:18px;padding:20px;width:min(88vw,440px);max-height:85vh;color:var(--ink)}
+dialog::backdrop{background:#102e24a8}
+dialog .actions{margin-top:13px}
+button[aria-pressed=true]:not(header button){color:white;background:var(--green)}
+#apiKey{max-width:100%}
 </style>
 </head>
 <body>
 <header><div class="bar"><span class="brand">영상 학습표</span><nav aria-label="메뉴">
-<button data-view="today" aria-pressed="true">오늘</button><button data-view="history" aria-pressed="false">학습 기록</button><button data-view="settings" aria-pressed="false">영상 관리</button>
+<button data-view="home" aria-pressed="true">홈</button><button data-view="today" aria-pressed="false">영상 도서관</button><button data-view="history" aria-pressed="false">인풋 리포트</button>
 </nav></div></header>
 <main>
-<p id="warning" role="alert"></p>
-<p id="notice" role="status"></p>
-<section id="today">
-<p class="muted" id="date"></p>
-<h1>오늘의 영상 학습</h1>
-<div class="metrics">
-<div class="panel"><h2>완료 편수</h2><output class="number" id="count"></output><progress id="progress" aria-label="오늘 목표 달성도"></progress></div>
-<div class="panel"><h2>완료 영상 길이</h2><output class="number" id="elapsed"></output><small id="missing"></small></div>
-</div>
-
-<div id="playerBox" class="panel" hidden>
-<h2 id="playerTitle"></h2><div id="playerFrame"></div>
-<div class="actions"><button id="finishVideo" class="primary">다 봤어요 · 닫기</button><button id="closeVideo">플레이어 닫기</button></div>
-</div>
-<div class="section"><h2>오늘 볼 영상</h2><p id="quota" class="muted"></p><div class="panel" id="queue"></div></div>
+<p id="warning" role="alert"></p><p id="notice" role="status"></p>
+<section id="home">
+<p id="date" class="muted"></p><h1>오늘의 영상 학습</h1>
+<div class="metrics"><div class="panel"><h2>오늘 연 영상</h2><output id="count" class="number"></output></div><div class="panel"><h2>오늘 기록 시간</h2><output id="elapsed" class="number"></output></div></div>
+<div class="homeLinks"><button data-view="today">영상 도서관 <small>오늘 볼 영상 확인하기</small></button><button data-view="history">인풋 리포트 <small>시청 편수와 기록 시간 보기</small></button></div>
 </section>
-<section id="history" hidden><h1>학습 기록</h1><p class="muted">한국 시간 기준 · 직접 체크한 완료 편수와 영상 길이</p><div class="history" id="days"></div></section>
+<section id="today" hidden>
+<h1>영상 도서관</h1><div class="actions"><button id="playlistTab" aria-pressed="true">오늘의 목록</button><button id="categoryTab" aria-pressed="false">카테고리</button><button data-view="settings">영상 관리</button></div>
+<div id="playerBox" class="panel" hidden><h2 id="playerTitle"></h2><div id="playerFrame"></div>
+<p class="muted">중간에 그만 볼 때는 화면에 표시된 재생 위치를 저장해 주세요.</p>
+<div class="actions"><button id="finishVideo" class="primary">다 봤어요 · 닫기</button><button id="pauseVideo">중단 저장</button><button id="closeVideo">그냥 닫기</button></div></div>
+<dialog id="playerDialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="dialogContent"></div></dialog>
+<div class="section"><h2 id="listTitle">오늘의 플레이리스트</h2><p id="quota" class="muted"></p><div id="filters" class="actions"></div><div class="panel" id="queue"></div></div>
+</section>
+<section id="history" hidden><h1>인풋 리포트</h1>
+<div class="actions" id="periodModes"><button data-period="day">일별</button><button data-period="week">주별</button><button data-period="month">월별</button></div>
+<div class="panel actions"><button id="previousPeriod" aria-label="이전 기간">‹</button><label for="reportDate">기준 날짜</label><input id="reportDate" type="date"><button id="nextPeriod" aria-label="다음 기간">›</button></div>
+<p class="muted" id="periodLabel"></p><div id="reportSummary" class="metrics report"></div><div id="days"></div>
+</section>
 <section id="settings" hidden>
-<h1>영상 관리</h1>
+<h1>영상 관리</h1><button data-view="today">도서관으로</button>
+<div class="panel"><h2>카테고리 관리</h2><form class="actions" id="categoryForm"><input id="newCategory" aria-label="새 카테고리 이름" maxlength="30" required placeholder="예: 영어"><button>카테고리 추가</button></form><div id="categories"></div></div>
+<div class="panel"><h2>플레이리스트 순서</h2><div id="playlistOrder"></div></div>
 <form class="panel" id="goalForm"><label for="goal">하루 시청 한도</label><div class="actions"><input id="goal" type="number" min="1" max="100" required><button>한도 저장</button></div></form>
 <form class="panel" id="keyForm"><label for="apiKey">YouTube Data API 키</label>
-<small id="keyHelp">영상의 아동용 지정과 앱 내 재생 허용 여부를 확인합니다. 키는 현재 브라우저 탭에서만 사용하며 백업에 포함하지 않습니다.</small>
-<div class="actions"><input id="apiKey" type="password" autocomplete="off" aria-describedby="keyHelp" required><button>키 적용</button></div></form>
-<form class="panel" id="addForm"><label for="links">유튜브 링크 등록</label><small id="linkHelp">한 줄에 한 편씩 입력합니다. 링크 뒤에 공백을 두고 8:24처럼 길이를 적거나 등록 후 아래에서 입력하세요.</small><textarea id="links" aria-describedby="linkHelp" rows="4" maxlength="24000" required placeholder="https://youtu.be/… 8:24"></textarea><button class="primary">영상 추가</button></form>
-<div class="panel"><h2>등록한 영상</h2><small>위·아래 버튼으로 순서를 바꿀 수 있습니다. 목록에서 빼도 기존 완료 기록은 남습니다.</small><div id="manage"></div></div>
+<small id="keyHelp">영상의 아동용 지정과 앱 내 재생 허용 여부를 확인합니다. 키는 백업에 포함되지 않습니다.</small>
+<div class="actions"><input id="apiKey" type="password" autocomplete="off" aria-describedby="keyHelp" required><button>키 적용</button><button type="button" id="clearKey">키 지우기</button></div><label><input type="checkbox" id="rememberKey"> 이 브라우저에 API 키 기억하기</label></form>
+<form class="panel" id="addForm"><label for="links">유튜브 링크 등록</label><small id="linkHelp">한 줄에 한 편씩 넣으면 제목과 길이를 조회합니다. 직접 입력할 때는 링크 뒤에 공백을 두고 8:24를 적으세요.</small><textarea id="links" aria-describedby="linkHelp" rows="4" maxlength="24000" required placeholder="https://youtu.be/… 8:24"></textarea><button class="primary">영상 추가</button></form>
+<div class="panel"><h2>등록한 영상</h2><small>플레이리스트에 담은 영상만 학습앱의 재생 목록에 표시됩니다.</small><div id="manage"></div></div>
 <div class="panel"><h2>기록 백업</h2><p class="muted">이 브라우저에 저장된 영상과 기록을 파일로 옮길 수 있습니다.</p><div class="actions section"><button id="export">백업 내보내기</button><button id="import">백업 불러오기</button><input id="file" type="file" accept=".json,application/json" hidden></div></div>
 </section>
 </main>
@@ -97,14 +123,16 @@ const idPattern = /^[A-Za-z0-9_-]{11}$/;
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 const byId = id => document.getElementById(id);
 const dateKey = time => new Date(time + KST).toISOString().slice(0, 10);
-const fresh = () => ({version: 2, goal: 3, videos: [], days: {}});
+const fresh = () => ({version: 3, goal: 3, videos: [], days: {}, categories: [], playlist: []});
 let state = fresh();
-let view = 'today';
+let view = 'home';
 let renderedDay;
 let activeVideo = null;
 let apiKey = '';
 let opening = false;
-try { apiKey = sessionStorage.getItem(KEY + '-api-key') ?? ''; } catch {}
+const API_KEY = KEY + '-api-key';
+try { apiKey = localStorage.getItem(API_KEY) || sessionStorage.getItem(API_KEY) || ''; } catch {}
+const today = () => dateKey(Date.now());
 function videoId(value) {
   try {
     const url = new URL(value.trim());
@@ -129,7 +157,7 @@ function validList(list) {
   return Array.isArray(list) && list.every(validVideo) && new Set(list.map(v => v.id)).size === list.length;
 }
 function valid(data) {
-  return data && [1, 2].includes(data.version) && Number.isInteger(data.goal) && data.goal >= 1 && data.goal <= 100
+  return data && [1, 2, 3].includes(data.version) && Number.isInteger(data.goal) && data.goal >= 1 && data.goal <= 100
     && validList(data.videos) && data.days && typeof data.days === 'object' && !Array.isArray(data.days)
     && Object.entries(data.days).every(([key, day]) => datePattern.test(key)
       && Number.isFinite(Date.parse(key)) && new Date(Date.parse(key)).toISOString().slice(0, 10) === key
@@ -137,13 +165,32 @@ function valid(data) {
       && (day.opened === undefined || (Array.isArray(day.opened)
         && day.opened.every(id => typeof id === 'string' && idPattern.test(id))
         && new Set(day.opened).size === day.opened.length)))
-    && (data.version === 2 || data.start === null || (Number.isSafeInteger(data.start) && data.start >= 0 && data.start <= Date.now()));
+    && (data.version !== 3 || validExtras(data))
+    && (data.version !== 1 || data.start === null || (Number.isSafeInteger(data.start) && data.start >= 0 && data.start <= Date.now()));
+}
+function validExtras(data) {
+  const names = data.categories;
+  return Array.isArray(names) && names.every(name => typeof name === 'string' && name.trim() === name && name.length > 0 && name.length <= 30 && name !== '미분류')
+    && new Set(names).size === names.length
+    && Array.isArray(data.playlist) && new Set(data.playlist).size === data.playlist.length
+    && data.playlist.every(id => data.videos.some(video => video.id === id))
+    && data.videos.every(video => video.category == null || names.includes(video.category))
+    && Object.values(data.days).every(day => day.partial === undefined ||
+      (Array.isArray(day.partial) && validList(day.partial) && day.partial.every(item =>
+        Number.isSafeInteger(item.recorded) && item.recorded >= 0 && item.recorded <= DAY / 1000 &&
+        Number.isSafeInteger(item.position) && item.position >= 0 && item.position <= DAY / 1000)))
+    && Object.values(data.days).every(day => day.done.every(item => item.recorded === undefined ||
+      (Number.isSafeInteger(item.recorded) && item.recorded >= 0 && item.recorded <= DAY / 1000)));
 }
 function migrate(data) {
   if (data.version === 1) {
     stop(data, Math.max(openedAt, data.start ?? 0));
     delete data.start;
-    data.version = 2;
+  }
+  if (data.version < 3) {
+    data.categories = [];
+    data.playlist = data.videos.map(video => video.id);
+    data.version = 3;
   }
   return data;
 }
@@ -264,224 +311,544 @@ function closePlayer() {
   byId('playerFrame').replaceChildren();
   byId('playerBox').hidden = true;
 }
-async function openVideo(video, key) {
-  if (opening) return;
+const categoryName = video => typeof video.category === 'string' ? video.category : '미분류';
+const playable = (data, key, id) => data.playlist.includes(id) &&
+  (watched(data,key).has(id) || watched(data,key).size < data.goal);
+const dayRecords = day => [...(day?.done ?? []).map(video => ({
+  ...video, recorded:video.recorded ?? video.seconds ?? 0, completed:true
+})), ...(day?.partial ?? [])];
+function resumePosition(data, id, key) {
+  for (const date of Object.keys(data.days).filter(date => date <= key).sort().reverse()) {
+    const day = data.days[date];
+    if (day.done.some(video => video.id === id)) return 0;
+    const partial = day.partial?.find(video => video.id === id);
+    if (partial) return partial.position;
+  }
+  return 0;
+}
+async function lookup(ids, part) {
+  const url = new URL('https://www.googleapis.com/youtube/v3/videos');
+  url.search = new URLSearchParams({part,id:ids.join(','),key:apiKey});
+  const response = await fetch(url, {signal:AbortSignal.timeout(10000)});
+  if (!response.ok) throw new Error('YouTube Data API');
+  return (await response.json()).items ?? [];
+}
+function isoLength(value) {
+  const match = /^P(?:(\d+)D)?T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(value ?? '');
+  if (!match) return null;
+  const total = (Number(match[1] ?? 0) * 86400) + (Number(match[2] ?? 0) * 3600)
+    + (Number(match[3] ?? 0) * 60) + Number(match[4] ?? 0);
+  return Number.isSafeInteger(total) && total > 0 && total <= DAY / 1000 ? total : null;
+}
+async function openVideo(id) {
+  if (opening || view !== 'today') return;
+  if (activeVideo) { notice('재생 중인 영상부터 완료하거나 중단 저장해 주세요.'); return; }
   if (!apiKey) {
     switchView('settings');
-    notice('앱 안에서 영상을 열려면 YouTube Data API 키를 먼저 적용해 주세요.');
+    notice('앱에서 재생하려면 YouTube Data API 키를 먼저 적용해 주세요.');
     return;
   }
   if (!['http:', 'https:'].includes(location.protocol)) {
-    notice('앱 내 유튜브 재생은 이 HTML을 웹 주소로 열어서 사용해 주세요.');
+    notice('앱 내 유튜브 재생은 학습표를 웹 주소로 열어서 사용해 주세요.');
     return;
   }
+  const key = today();
+  if (!playable(state,key,id)) { notice('오늘의 플레이리스트와 시청 한도를 확인해 주세요.'); return; }
   opening = true;
-  notice('앱에서 재생할 수 있는 영상인지 확인 중입니다.');
+  notice('영상의 재생 허용 여부를 확인 중입니다.');
   try {
-    const url = new URL('https://www.googleapis.com/youtube/v3/videos');
-    url.search = new URLSearchParams({part:'status', id:video.id, key:apiKey});
-    const response = await fetch(url, {signal:AbortSignal.timeout(10000)});
-    if (!response.ok) throw new Error('lookup');
-    const status = (await response.json()).items?.find(item => item.id === video.id)?.status;
-    if (!status?.embeddable || typeof status.madeForKids !== 'boolean') {
-      notice('이 영상의 재생 허용 또는 아동용 지정 여부를 확인할 수 없습니다. 시청 한도는 차감되지 않았습니다.');
+    const item = (await lookup([id],'status,contentDetails')).find(item => item.id === id);
+    if (!item?.status?.embeddable || typeof item.status.madeForKids !== 'boolean') {
+      notice('이 영상의 재생 허용 또는 아동용 지정 여부를 확인할 수 없습니다. 한도는 차감되지 않았습니다.');
       return;
     }
-    let allowed = false;
+    let session;
     await edit(data => {
-      if (view !== 'today' || dateKey(Date.now()) !== key) return false;
-      const opened = watched(data,key);
-      if (!opened.has(video.id) && opened.size >= data.goal) {
+      if (view !== 'today' || today() !== key || !playable(data,key,id)) {
         render();
-        notice('오늘 시청 한도에 도달했습니다.');
+        notice('현재 플레이리스트 또는 시청 한도에서 이 영상을 열 수 없습니다.');
         return false;
       }
-      if (!data.videos.some(item => item.id === video.id)) return false;
-      const day = bucket(data,key);
-      day.opened = [...opened, ...(!opened.has(video.id) ? [video.id] : [])];
-      allowed = true;
-      return '플레이어를 열었습니다. 다 본 뒤 완료 버튼을 눌러 주세요.';
+      const video = data.videos.find(item => item.id === id);
+      if (!video) return false;
+      video.seconds ??= isoLength(item.contentDetails?.duration);
+      const position = resumePosition(data,id,key);
+      const start = video.seconds ? Math.min(position,video.seconds - 1) : position;
+      session = {video:{...video},key,start};
+      const opened = watched(data,key);
+      opened.add(id);
+      bucket(data,key).opened = [...opened];
+      return '다 본 뒤 완료를 누르거나 재생 위치를 저장해 주세요.';
     });
-    if (!allowed || view !== 'today') return;
+    if (!session || view !== 'today') return;
     const frame = el('iframe');
-    frame.title = video.title + ' 유튜브 플레이어';
+    frame.title = session.video.title + ' 유튜브 플레이어';
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen = true;
-    frame.src = 'https://www.youtube-nocookie.com/embed/' + video.id + '?playsinline=1';
-    activeVideo = {video,key};
-    byId('playerTitle').textContent = video.title;
+    const params = new URLSearchParams({playsinline:'1',rel:'0'});
+    if (session.start) params.set('start',session.start);
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + params;
+    activeVideo = session;
+    byId('playerTitle').textContent = session.video.title + (session.start ? ' · ' + formatLength(session.start) + '부터' : '');
     byId('playerFrame').replaceChildren(frame);
     byId('playerBox').hidden = false;
     byId('playerBox').scrollIntoView({block:'start'});
   } catch {
-    notice('영상 정보를 조회하지 못했습니다. 인터넷 연결과 YouTube Data API 키 설정을 확인해 주세요.');
-  } finally {
-    opening = false;
+    notice('영상 정보를 조회하지 못했습니다. 인터넷 연결과 API 키 설정을 확인해 주세요.');
+  } finally { opening = false; }
+}
+function saveProgress(data, session, position, complete) {
+  const {video,key,start} = session;
+  const day = bucket(data,key);
+  if (day.done.some(item => item.id === video.id)) return;
+  day.partial ??= [];
+  const previous = day.partial.find(item => item.id === video.id);
+  // Use the higher of this session's start and the point already recorded today.
+  const recorded = (previous?.recorded ?? 0) + Math.max(0,position - Math.max(start,previous?.position ?? 0));
+  const entry = {...video, position:Math.max(position,previous?.position ?? 0), recorded};
+  day.partial = day.partial.filter(item => item.id !== video.id);
+  if (complete) day.done.push(entry);
+  else day.partial.push(entry);
+}
+const dialog = byId('playerDialog');
+function showDialog(title, ...contents) {
+  byId('dialogTitle').textContent = title;
+  byId('dialogContent').replaceChildren(...contents);
+  if (!dialog.open) dialog.showModal();
+}
+function nextDialog(id) {
+  const key = today();
+  const current = state.playlist.indexOf(id);
+  const next = state.playlist.slice(current + 1).find(nextId => playable(state,key,nextId));
+  const actions = el('div','','actions');
+  if (next) actions.append(button('다음 영상', () => { dialog.close(); openVideo(next); }, 'primary'));
+  actions.append(button('목록에서 선택', () => {
+    dialog.close();
+    libraryMode = 'playlist';
+    renderToday();
+    byId('listTitle').scrollIntoView({block:'start'});
+  }), button('오늘은 그만', () => { dialog.close(); switchView('home'); }));
+  showDialog('시청 기록을 저장했어요', actions);
+}
+async function recordPosition(position, complete) {
+  const session = activeVideo;
+  if (!session) return;
+  if (!Number.isSafeInteger(position) || position < session.start ||
+      position > (session.video.seconds ?? DAY / 1000)) {
+    notice('현재 재생 위치를 영상 길이 안에서 입력해 주세요.');
+    return;
   }
-}
-function markVideo(video, key, completed) {
-  return edit(data => {
-    if (dateKey(Date.now()) !== key) { render(); notice('날짜가 바뀌었습니다. 오늘 목록에서 다시 체크해 주세요.'); return false; }
-    const current = data.videos.find(item => item.id === video.id);
-    if (!completed && !watched(data,key).has(video.id)) {
-      notice('먼저 앱에서 이 영상을 열어 주세요.');
-      return false;
-    }
-    if (!completed && !current?.seconds) {
-      notice('영상 관리에서 먼저 이 영상의 길이를 저장해 주세요.');
-      return false;
-    }
-    const record = bucket(data,key);
-    if (completed) {
-      record.opened = [...watched(data,key)];
-      record.done = record.done.filter(item => item.id !== video.id);
-    } else if (!record.done.some(item => item.id === video.id)) record.done.push({...current});
-    if (!completed && activeVideo?.video.id === video.id) closePlayer();
-    return completed ? '완료 체크를 취소했습니다.' : '완료 기록을 저장했습니다.';
+  let saved = false;
+  await edit(data => {
+    if (activeVideo !== session) return false;
+    saveProgress(data,session,position,complete);
+    saved = true;
+    return complete ? '완료 기록을 저장했습니다.' : '이어볼 위치를 저장했습니다.';
   });
+  if (!saved) return;
+  closePlayer();
+  nextDialog(session.video.id);
 }
-byId('closeVideo').onclick = closePlayer;
 byId('finishVideo').onclick = () => {
-  if (activeVideo) markVideo(activeVideo.video,activeVideo.key,false);
+  if (!activeVideo) return;
+  const length = activeVideo.video.seconds;
+  if (length) recordPosition(length,true);
+  else notice('영상 길이를 확인할 수 없습니다. 영상 관리에서 길이를 저장해 주세요.');
 };
-function renderToday() {
-  const now = Date.now();
-  const key = dateKey(now);
+byId('pauseVideo').onclick = () => {
+  if (!activeVideo) return;
+  const label = el('label','현재 재생 위치');
+  const input = el('input');
+  input.type = 'text';
+  input.placeholder = '예: 6:40';
+  input.maxLength = 8;
+  label.append(input);
+  const error = el('p','','muted');
+  error.setAttribute('role','status');
+  const form = el('form');
+  const actions = el('div','','actions');
+  const submit = el('button','저장하고 닫기','primary');
+  actions.append(submit,button('계속 보기',() => dialog.close()));
+  form.append(label,error,actions);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const position = parseLength(input.value);
+    if (!activeVideo || !position || position < activeVideo.start ||
+        position > (activeVideo.video.seconds ?? DAY / 1000)) {
+      error.textContent = '이어보기 시작 위치 이상, 전체 길이 이하로 입력해 주세요.';
+      return;
+    }
+    dialog.close();
+    recordPosition(position,false);
+  };
+  showDialog('중단 위치 저장',form);
+};
+byId('closeVideo').onclick = closePlayer;
+let libraryMode = 'playlist';
+let categoryFilter = null;
+byId('playlistTab').onclick = () => { libraryMode = 'playlist'; renderToday(); };
+byId('categoryTab').onclick = () => { libraryMode = 'categories'; renderToday(); };
+function renderHome() {
+  const key = today();
   renderedDay = key;
-  byId('date').textContent = new Intl.DateTimeFormat('ko-KR', {dateStyle:'full',timeZone:'Asia/Seoul'}).format(now);
-  if (activeVideo && activeVideo.key !== key) closePlayer();
+  byId('date').textContent = new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'Asia/Seoul'}).format(Date.now());
+  byId('count').textContent = watched(state,key).size + ' / ' + state.goal + '편';
+  byId('elapsed').textContent = duration(dayStats(key).seconds * 1000);
+}
+function renderToday() {
+  const key = today();
+  renderedDay = key;
   const opened = watched(state,key);
-  const atLimit = opened.size >= state.goal;
   byId('quota').textContent = '오늘 연 영상 ' + opened.size + ' / ' + state.goal + '편' +
-    (atLimit ? ' · 시청 한도에 도달했습니다. 이미 연 영상은 다시 볼 수 있어요.' : '');
-  const done = state.days[key]?.done ?? [];
-  byId('count').textContent = done.length + ' / ' + state.goal + '편';
-  byId('progress').max = state.goal;
-  byId('progress').value = done.length;
-  byId('elapsed').textContent = totalLength(done);
-  const missing = done.filter(video => !video.seconds).length;
-  byId('missing').textContent = missing ? '기존 완료 ' + missing + '편은 영상 길이 기록 없음' : '완료 체크한 영상의 전체 길이 합계';
+    (opened.size >= state.goal ? ' · 오늘 새 영상 한도에 도달했어요.' : '');
+  const playlist = libraryMode === 'playlist';
+  byId('playlistTab').setAttribute('aria-pressed',playlist);
+  byId('categoryTab').setAttribute('aria-pressed',!playlist);
+  byId('listTitle').textContent = playlist ? '오늘의 플레이리스트' : '카테고리별 영상';
+  const filters = byId('filters');
+  filters.replaceChildren();
+  if (!playlist) {
+    for (const name of [null,'미분류',...state.categories]) {
+      const chip = button(name ?? '전체', () => { categoryFilter = name; renderToday(); });
+      chip.setAttribute('aria-pressed',categoryFilter === name);
+      filters.append(chip);
+    }
+  }
+  const videos = playlist ? state.playlist.map(id => state.videos.find(video => video.id === id)).filter(Boolean)
+    : state.videos.filter(video => !categoryFilter || categoryName(video) === categoryFilter);
   const queue = byId('queue');
   queue.replaceChildren();
-  if (!state.videos.length) queue.append(el('p','영상 관리에서 유튜브 링크를 등록해 주세요.','empty'), button('영상 등록', () => switchView('settings')));
-  for (const video of state.videos) {
-    const completed = done.some(item => item.id === video.id);
-    const row = el('div', '', 'row');
-    const actions = el('div', '', 'actions');
-    const locked = atLimit && !opened.has(video.id);
-    const play = button(locked ? '시청 한도 도달' : '앱에서 보기', () => openVideo(video,key));
-    play.disabled = locked;
-    play.setAttribute('aria-label', video.title + ' ' + play.textContent);
-    const mark = button(completed ? '완료 취소' : '다 봤어요', () => markVideo(video,key,completed), completed ? '' : 'primary');
-    mark.disabled = !completed && !opened.has(video.id);
-    actions.append(play, mark);
-    const media = el('div', '', 'media');
-    media.append(thumbnail(video), el('h3', video.title + (completed ? ' · 완료' : '')));
-    row.append(media, actions);
+  if (!videos.length) queue.append(el('p',playlist ? '영상 관리에서 오늘 볼 영상을 플레이리스트에 담아 주세요.' : '이 카테고리에 등록된 영상이 없습니다.','empty'));
+  for (const video of videos) {
+    const row = el('div','','row');
+    const media = el('div','','media');
+    const title = el('div');
+    title.append(el('h3',video.title),el('small',categoryName(video)));
+    media.append(thumbnail(video),title);
+    row.append(media);
+    if (state.playlist.includes(video.id)) {
+      const resume = resumePosition(state,video.id,key);
+      const locked = !playable(state,key,video.id);
+      const play = button(locked ? '시청 한도 도달' : (resume ? formatLength(resume) + '부터 이어보기' : '재생'),
+        () => openVideo(video.id),'primary');
+      play.disabled = locked;
+      row.append(play);
+    } else row.append(el('small','플레이리스트에 없는 영상'));
     queue.append(row);
   }
 }
-function renderHistory() {
-  const days = byId('days');
-  days.replaceChildren();
-  const entries = Object.entries(state.days).filter(([, day]) => day.ms || day.done.length);
-  entries.sort(([a],[b]) => b.localeCompare(a));
-  if (!entries.length) days.append(el('div','저장된 학습 기록이 없습니다.','panel'));
-  for (const [key, day] of entries) {
-    const card = el('article', '', 'panel');
-    card.append(el('h2',key),el('p',day.done.length + '편 완료 · 완료 영상 길이 ' + totalLength(day.done),'muted'));
-    if (day.ms) card.append(el('p','이전 타이머 기록 ' + duration(day.ms),'muted'));
-    if (day.done.length) {
-      const list = el('ol');
-      for (const video of day.done) list.append(el('li', video.title + ' · ' + (video.seconds ? formatLength(video.seconds) : '길이 기록 없음')));
-      card.append(list);
-    }
-    days.append(card);
+let reportDate = today();
+let period = 'day';
+let chartMetric = 'seconds';
+const utcKey = time => new Date(time).toISOString().slice(0,10);
+const displayTime = seconds => duration(Math.round(seconds) * 1000);
+function periodBounds(date, mode) {
+  const anchor = new Date(date + 'T00:00:00Z');
+  let first = +anchor;
+  let last = first;
+  if (mode === 'week') {
+    first -= ((anchor.getUTCDay() + 6) % 7) * DAY;
+    last = first + 6 * DAY;
   }
+  if (mode === 'month') {
+    anchor.setUTCDate(1);
+    first = +anchor;
+    anchor.setUTCMonth(anchor.getUTCMonth() + 1);
+    last = +anchor - DAY;
+  }
+  return [first,last];
+}
+function dayStats(key) {
+  const day = state.days[key];
+  const records = dayRecords(day);
+  const viewed = new Set([...watched(state,key),...records.map(item => item.id)]);
+  return {key,viewed:viewed.size,completed:day?.done.length ?? 0,records,
+    seconds:records.reduce((sum,item) => sum + item.recorded,0) + Math.floor((day?.ms ?? 0) / 1000)};
+}
+function metric(label,value) {
+  const card = el('div','','panel');
+  card.append(el('small',label),el('strong',value,'number'));
+  return card;
+}
+function barRow(label,value,max,formatted,click) {
+  const row = click ? button('',click) : el('div','','barRow');
+  const track = el('span','','track');
+  const bar = el('span');
+  bar.style.width = (max ? value / max * 100 : 0) + '%';
+  track.setAttribute('aria-hidden','true');
+  track.append(bar);
+  row.append(el('span',label),track,el('strong',formatted));
+  return row;
+}
+function renderHistory() {
+  const currentDate = today();
+  if (reportDate > currentDate) reportDate = currentDate;
+  byId('reportDate').value = reportDate;
+  byId('reportDate').max = currentDate;
+  for (const tab of document.querySelectorAll('[data-period]')) tab.setAttribute('aria-pressed',tab.dataset.period === period);
+  const [first,last] = periodBounds(reportDate,period);
+  const end = Math.min(last,Date.parse(currentDate));
+  byId('nextPeriod').disabled = last >= Date.parse(currentDate);
+  byId('periodLabel').textContent = first === end ? utcKey(first) : utcKey(first) + ' ~ ' + utcKey(end);
+  const stats = [];
+  for (let date = first; date <= end; date += DAY) stats.push(dayStats(utcKey(date)));
+  const seconds = stats.reduce((sum,day) => sum + day.seconds,0);
+  const viewed = stats.reduce((sum,day) => sum + day.viewed,0);
+  const completed = stats.reduce((sum,day) => sum + day.completed,0);
+  const watchDays = stats.filter(day => day.viewed || day.seconds).length;
+  const summary = byId('reportSummary');
+  summary.replaceChildren(metric('열어본 영상',viewed + '편'),metric('완료',completed + '편'),metric('기록 시간',displayTime(seconds)));
+  const content = byId('days');
+  content.replaceChildren();
+  if (period === 'day') {
+    const day = stats[0];
+    const detail = el('div','','panel');
+    detail.append(el('h2','영상별 기록'));
+    if (!day.records.length) detail.append(el('p','저장한 완료·중단 기록이 없습니다.','empty'));
+    for (const item of day.records) {
+      const row = el('div','','row');
+      const title = el('div');
+      title.append(el('h3',item.title),el('small',categoryName(item) + ' · ' + displayTime(item.recorded)));
+      row.append(title,el('span',item.completed ? '완료' : '중단 · ' + formatLength(item.position),'badge'));
+      detail.append(row);
+    }
+    const legacy = state.days[day.key]?.ms;
+    if (legacy) detail.append(el('p','이전 타이머 기록 ' + duration(legacy),'muted'));
+    content.append(detail);
+    return;
+  }
+  summary.append(metric('시청한 날',watchDays + '일'),metric('전체 하루 평균',displayTime(seconds / stats.length)),
+    metric('시청한 날 평균',displayTime(watchDays ? seconds / watchDays : 0)));
+  const chart = el('div','','panel');
+  chart.append(el('h2','날짜별 시청'));
+  const modes = el('div','','actions');
+  for (const [key,label] of [['seconds','기록 시간'],['viewed','열어본 편수']]) {
+    const toggle = button(label, () => { chartMetric = key; renderHistory(); });
+    toggle.setAttribute('aria-pressed',chartMetric === key);
+    modes.append(toggle);
+  }
+  const graph = el('div','','graph section');
+  const max = Math.max(...stats.map(day => day[chartMetric]));
+  for (const day of stats) {
+    graph.append(barRow(day.key.slice(5).replace('-','/'),day[chartMetric],max,
+      chartMetric === 'seconds' ? displayTime(day.seconds) : day.viewed + '편',
+      () => { reportDate = day.key; period = 'day'; renderHistory(); }));
+  }
+  chart.append(modes,graph);
+  const categories = new Map();
+  for (const day of stats) for (const item of day.records) {
+    const category = categoryName(item);
+    categories.set(category,(categories.get(category) ?? 0) + item.recorded);
+  }
+  const categoryChart = el('div','','panel');
+  categoryChart.append(el('h2','카테고리별 기록 시간'));
+  const categoryGraph = el('div','','graph section');
+  const ordered = [...categories].sort((a,b) => b[1] - a[1]);
+  for (const [name,value] of ordered) categoryGraph.append(barRow(name,value,ordered[0][1],displayTime(value)));
+  if (!ordered.length) categoryGraph.append(el('p','카테고리별 기록이 없습니다.','empty'));
+  categoryChart.append(categoryGraph);
+  content.append(chart,categoryChart);
+}
+for (const tab of document.querySelectorAll('[data-period]')) tab.onclick = () => { period = tab.dataset.period; renderHistory(); };
+byId('reportDate').onchange = event => {
+  if (datePattern.test(event.target.value) && Number.isFinite(Date.parse(event.target.value))) {
+    reportDate = event.target.value;
+    renderHistory();
+  }
+};
+function stepPeriod(direction) {
+  const [first,last] = periodBounds(reportDate,period);
+  reportDate = utcKey(direction < 0 ? first - DAY : last + DAY);
+  renderHistory();
+}
+byId('previousPeriod').onclick = () => stepPeriod(-1);
+byId('nextPeriod').onclick = () => stepPeriod(1);
+function validCategory(name) {
+  return name.length > 0 && name.length <= 30 && name !== '미분류';
+}
+byId('categoryForm').onsubmit = event => {
+  event.preventDefault();
+  const input = byId('newCategory');
+  const name = input.value.trim();
+  edit(data => {
+    if (!validCategory(name) || data.categories.includes(name)) {
+      notice('이미 있거나 사용할 수 없는 이름입니다.');
+      return false;
+    }
+    data.categories.push(name);
+    input.value = '';
+    return '카테고리를 추가했습니다.';
+  });
+};
+function renderCategories() {
+  const container = byId('categories');
+  container.replaceChildren();
+  for (const name of state.categories) {
+    const row = el('div','','row');
+    const input = el('input');
+    input.value = name;
+    input.maxLength = 30;
+    input.setAttribute('aria-label',name + ' 카테고리 이름');
+    const actions = el('div','','actions');
+    actions.append(button('이름 저장', () => edit(data => {
+      const next = input.value.trim();
+      if (next === name) return false;
+      if (!validCategory(next) || data.categories.includes(next)) { notice('다른 카테고리 이름을 입력해 주세요.'); return false; }
+      if (!data.categories.includes(name)) return false;
+      data.categories = data.categories.map(item => item === name ? next : item);
+      for (const video of data.videos) if (video.category === name) video.category = next;
+      if (categoryFilter === name) categoryFilter = next;
+      return '이름을 바꿨습니다.';
+    })),button('삭제', () => {
+      if (!confirm('이 카테고리를 삭제하고 영상을 미분류로 옮길까요?')) return;
+      edit(data => {
+        data.categories = data.categories.filter(item => item !== name);
+        for (const video of data.videos) if (video.category === name) delete video.category;
+        if (categoryFilter === name) categoryFilter = null;
+        return '카테고리를 삭제했습니다.';
+      });
+    }));
+    row.append(input,actions);
+    container.append(row);
+  }
+}
+function renderPlaylistOrder() {
+  const order = byId('playlistOrder');
+  order.replaceChildren();
+  if (!state.playlist.length) order.append(el('p','담긴 영상이 없습니다.','empty'));
+  state.playlist.forEach((id,index) => {
+    const video = state.videos.find(video => video.id === id);
+    const row = el('div','','row');
+    const actions = el('div','','actions');
+    const move = offset => edit(data => {
+      const from = data.playlist.indexOf(id);
+      const to = from + offset;
+      if (from < 0 || to < 0 || to >= data.playlist.length) return false;
+      [data.playlist[from],data.playlist[to]] = [data.playlist[to],data.playlist[from]];
+    });
+    const up = button('위',() => move(-1));
+    const down = button('아래',() => move(1));
+    up.disabled = index === 0;
+    down.disabled = index === state.playlist.length - 1;
+    actions.append(up,down,button('빼기',() => edit(data => { data.playlist = data.playlist.filter(item => item !== id); })));
+    row.append(el('h3',(index+1) + '. ' + video.title),actions);
+    order.append(row);
+  });
 }
 function renderSettings() {
   byId('goal').value = state.goal;
+  renderCategories();
+  renderPlaylistOrder();
   const manage = byId('manage');
   manage.replaceChildren();
   if (!state.videos.length) manage.append(el('p','등록한 영상이 없습니다.','empty'));
-  state.videos.forEach((video, index) => {
-    const row = el('div', '', 'row');
-    const label = el('label', (index + 1) + '. 영상 제목');
-    const input = el('input');
-    input.type = 'text';
-    input.maxLength = 100;
-    input.value = video.title;
-    label.append(input);
-    const lengthLabel = el('label', '영상 길이');
+  for (const video of state.videos) {
+    const row = el('div','','row');
+    const form = el('form');
+    const titleLabel = el('label','영상 제목');
+    const title = el('input');
+    title.type = 'text';
+    title.maxLength = 100;
+    title.required = true;
+    title.value = video.title;
+    titleLabel.append(title);
+    const lengthLabel = el('label','영상 길이');
     const length = el('input');
     length.type = 'text';
-    length.maxLength = 8;
     length.placeholder = '8:24';
+    length.maxLength = 8;
     length.value = video.seconds ? formatLength(video.seconds) : '';
     lengthLabel.append(length);
-    const fields = el('div', '', 'editFields');
-    fields.append(label, lengthLabel);
-    const media = el('div', '', 'media');
-    media.append(thumbnail(video));
-    const actions = el('div', '', 'actions');
-    const saveVideo = () => {
-      const title = input.value.trim();
-      if (!title) { notice('영상 제목을 입력해 주세요.'); input.focus(); return; }
+    const fields = el('div','','editFields');
+    fields.append(titleLabel,lengthLabel);
+    const categoryLabel = el('label','카테고리');
+    const category = el('select');
+    for (const name of ['',...state.categories]) {
+      const option = el('option',name || '미분류');
+      option.value = name;
+      category.append(option);
+    }
+    category.value = video.category ?? '';
+    categoryLabel.append(category);
+    const actions = el('div','','actions');
+    const included = state.playlist.includes(video.id);
+    actions.append(el('button','정보 저장'),button(included ? '플레이리스트에서 빼기' : '플레이리스트에 담기', () => edit(data => {
+      if (!data.videos.some(item => item.id === video.id)) return false;
+      data.playlist = included ? data.playlist.filter(id => id !== video.id) : [...new Set([...data.playlist,video.id])];
+    })), button('영상 삭제', () => {
+      if (!confirm('도서관에서 이 영상을 삭제할까요? 기존 시청 기록은 남습니다.')) return;
+      edit(data => {
+        data.videos = data.videos.filter(item => item.id !== video.id);
+        data.playlist = data.playlist.filter(id => id !== video.id);
+      });
+    }));
+    form.append(fields,categoryLabel,actions);
+    form.onsubmit = event => {
+      event.preventDefault();
+      const name = title.value.trim();
       const seconds = parseLength(length.value);
-      if (!seconds) { notice('영상 길이를 8:24 또는 1:08:24 형식으로 입력해 주세요.'); length.focus(); return; }
+      if (!name || (length.value.trim() && !seconds)) { notice('제목과 길이 형식을 확인해 주세요. 예: 8:24'); return; }
       edit(data => {
         const current = data.videos.find(item => item.id === video.id);
         if (!current) return false;
-        current.title = title;
+        current.title = name;
         current.seconds = seconds;
+        current.category = data.categories.includes(category.value) ? category.value : null;
         return '영상 정보를 저장했습니다.';
       });
     };
-    input.onkeydown = length.onkeydown = event => { if (event.key === 'Enter' && !event.isComposing) saveVideo(); };
-    const move = offset => edit(data => {
-      const from = data.videos.findIndex(item => item.id === video.id);
-      const to = from + offset;
-      if (from < 0 || to < 0 || to >= data.videos.length) return false;
-      [data.videos[from], data.videos[to]] = [data.videos[to], data.videos[from]];
-    });
-    const up = button('위', () => move(-1));
-    const down = button('아래', () => move(1));
-    up.disabled = index === 0;
-    down.disabled = index === state.videos.length - 1;
-    actions.append(button('영상 정보 저장',saveVideo), up, down, button('목록에서 빼기', () => edit(data => {
-      data.videos = data.videos.filter(item => item.id !== video.id);
-      return '영상 목록에서 뺐습니다.';
-    })));
-    row.append(media,fields,actions);
+    row.append(thumbnail(video),form);
     manage.append(row);
-  });
+  }
 }
 function render() {
+  if (view === 'home') renderHome();
   if (view === 'today') renderToday();
   if (view === 'history') renderHistory();
   if (view === 'settings') renderSettings();
 }
 function switchView(next) {
-  if (next !== 'today') closePlayer();
-  view = next;
-  for (const tab of document.querySelectorAll('[data-view]')) {
-    const active = tab.dataset.view === next;
-    tab.setAttribute('aria-pressed', active);
-    byId(tab.dataset.view).hidden = !active;
+  if (next !== 'today' && activeVideo) {
+    notice('이동하기 전에 재생 중인 영상을 저장하거나 닫아 주세요.');
+    return;
   }
+  if (dialog.open) dialog.close();
+  view = next;
+  for (const name of ['home','today','history','settings']) byId(name).hidden = name !== next;
+  for (const tab of document.querySelectorAll('nav [data-view]')) tab.setAttribute('aria-pressed',tab.dataset.view === next);
   notice('');
   render();
+  window.scrollTo(0,0);
 }
 for (const tab of document.querySelectorAll('[data-view]')) tab.onclick = () => switchView(tab.dataset.view);
 byId('apiKey').value = apiKey;
+try { byId('rememberKey').checked = !!localStorage.getItem(API_KEY); } catch {}
 byId('keyForm').onsubmit = event => {
   event.preventDefault();
   const key = byId('apiKey').value.trim();
   if (!key) return;
   apiKey = key;
-  try { sessionStorage.setItem(KEY + '-api-key', key); } catch {}
-  notice('API 키를 적용했습니다. 오늘 메뉴에서 영상을 열 수 있습니다.');
+  try {
+    if (byId('rememberKey').checked) {
+      localStorage.setItem(API_KEY,key);
+      sessionStorage.removeItem(API_KEY);
+    } else {
+      sessionStorage.setItem(API_KEY,key);
+      localStorage.removeItem(API_KEY);
+    }
+    notice('API 키를 적용했습니다.');
+  } catch { notice('현재 화면에 키를 적용했으나 브라우저에 저장할 수 없습니다.'); }
+};
+byId('clearKey').onclick = () => {
+  apiKey = '';
+  byId('apiKey').value = '';
+  byId('rememberKey').checked = false;
+  try {
+    localStorage.removeItem(API_KEY);
+    sessionStorage.removeItem(API_KEY);
+    notice('API 키를 지웠습니다.');
+  } catch { notice('저장된 API 키는 브라우저의 사이트 데이터에서 지워 주세요.'); }
 };
 byId('goalForm').onsubmit = event => {
   event.preventDefault();
@@ -489,30 +856,55 @@ byId('goalForm').onsubmit = event => {
   if (!Number.isInteger(goal) || goal < 1 || goal > 100) return;
   edit(data => { data.goal = goal; return '하루 시청 한도를 저장했습니다.'; });
 };
-byId('addForm').onsubmit = event => {
+byId('addForm').onsubmit = async event => {
   event.preventDefault();
   const input = byId('links');
-  const lines = input.value.split(/\r?\n/);
-  edit(data => {
-    const seen = new Set(data.videos.map(video => video.id));
-    const invalid = [];
-    let added = 0;
-    let duplicates = 0;
-    lines.forEach((line, index) => {
-      if (!line.trim()) return;
-      const [url, length, ...extra] = line.trim().split(/\s+/);
-      const id = videoId(url);
-      const seconds = length ? parseLength(length) : null;
-      if (!id || extra.length || (length && !seconds)) { invalid.push(index + 1); return; }
-      if (seen.has(id)) { duplicates++; return; }
-      seen.add(id);
-      data.videos.push({id,title:'영상 ' + id,seconds});
-      added++;
-    });
-    if (input.value === lines.join('\n')) input.value = invalid.map(line => lines[line - 1]).join('\n');
-    return ['영상 ' + added + '편을 추가했습니다.', duplicates && '중복 ' + duplicates + '편을 건너뛰었습니다.',
-      invalid.length && '확인할 줄: ' + invalid.map(String).join(', ') + '. 링크와 영상 길이 형식을 확인해 주세요.'].filter(Boolean).join('\n');
+  const original = input.value;
+  const lines = original.split(/\r?\n/);
+  const invalid = [];
+  const entries = [];
+  lines.forEach((line,index) => {
+    if (!line.trim()) return;
+    const [url,length,...extra] = line.trim().split(/\s+/);
+    const id = videoId(url);
+    const seconds = length ? parseLength(length) : null;
+    if (!id || extra.length || (length && !seconds)) invalid.push(index);
+    else entries.push({id,seconds});
   });
+  const submit = event.currentTarget.querySelector('button');
+  submit.disabled = true;
+  const metadata = new Map();
+  let lookupFailed = false;
+  try {
+    if (apiKey) {
+      const ids = [...new Set(entries.map(item => item.id))];
+      for (let offset = 0; offset < ids.length; offset += 50) {
+        try {
+          for (const item of await lookup(ids.slice(offset,offset + 50),'snippet,contentDetails')) metadata.set(item.id,item);
+        } catch { lookupFailed = true; break; }
+      }
+    }
+    await edit(data => {
+      const known = new Set(data.videos.map(video => video.id));
+      let added = 0, duplicates = 0, missingLength = 0;
+      for (const entry of entries) {
+        if (known.has(entry.id)) { duplicates++; continue; }
+        const item = metadata.get(entry.id);
+        const title = item?.snippet?.title?.trim().slice(0,100) || '영상 ' + entry.id;
+        const seconds = entry.seconds ?? isoLength(item?.contentDetails?.duration);
+        data.videos.push({id:entry.id,title,seconds});
+        known.add(entry.id);
+        added++;
+        if (!seconds) missingLength++;
+      }
+      if (input.value === original) input.value = invalid.map(index => lines[index]).join('\n');
+      return [added + '편 등록. 아래에서 플레이리스트에 담아 주세요.',
+        duplicates ? '중복 ' + duplicates + '편 제외.' : '',
+        invalid.length ? '링크를 확인할 줄 ' + invalid.map(index => index + 1).join(', ') + '.' : '',
+        missingLength ? '길이 미입력 ' + missingLength + '편. 영상 관리에서 수정할 수 있습니다.' : '',
+        lookupFailed ? '자동 조회에 실패했습니다. API 키와 연결을 확인해 주세요.' : ''].filter(Boolean).join('\n');
+    });
+  } finally { submit.disabled = false; }
 };
 byId('export').onclick = () => {
   if (!unsaved) sync();
@@ -554,8 +946,7 @@ function refresh() {
 window.addEventListener('pageshow', refresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(() => {
-  if (view !== 'today') return;
-  if (renderedDay !== dateKey(Date.now())) renderToday();
+  if (['today','home'].includes(view) && renderedDay !== today()) render();
 }, 1000);
 refresh();
 </script>
